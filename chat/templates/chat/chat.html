@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Chat</title>
+</head>
+<body>
+    <h1>Real-Time Chat</h1>
+
+    <!-- Username input -->
+    <input type="text" id="username" placeholder="Enter your username" />
+
+    <div id="chat-log"></div>
+    <input type="text" id="message-input" placeholder="Type your message here..." />
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+        const chatSocket = new WebSocket(
+            'ws://' + window.location.host + '/ws/chat/'
+        );
+
+        chatSocket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            const message = data.message;
+            const username = data.username;
+            document.querySelector('#chat-log').innerHTML += `<p><strong>${username}:</strong> ${message}</p>`;
+        };
+
+        chatSocket.onclose = function(e) {
+            console.error('Chat socket closed unexpectedly');
+        };
+
+        function sendMessage() {
+            const messageInputDom = document.querySelector('#message-input');
+            const usernameInputDom = document.querySelector('#username');
+            const message = messageInputDom.value;
+            const username = usernameInputDom.value || 'Anonymous';
+
+            chatSocket.send(JSON.stringify({
+                'message': message,
+                'username': username
+            }));
+
+            messageInputDom.value = '';
+        }
+    </script>
+</body>
+</html>
